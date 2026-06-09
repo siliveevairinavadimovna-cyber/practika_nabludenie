@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Практикум Урока 3: Заполнение классификатора</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --success-color: #16a34a;
+            --error-color: #dc2626;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+        }
+
+        .osh-simulator {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            width: 100%;
+            max-width: 850px;
+            height: 600px; /* СТРОГОЕ ОГРАНИЧЕНИЕ ВЫСОТЫ */
+            margin: 10px auto;
+            padding: 20px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-color);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .osh-header {
+            margin-bottom: 14px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .osh-header h3 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .osh-header p {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .osh-badge {
+            font-size: 12px;
+            background: #e2e8f0;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .osh-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex-grow: 1;
+            min-height: 0; 
+        }
+
+        @media (max-width: 650px) {
+            .osh-grid {
+                grid-template-columns: 1fr;
+                overflow-y: auto;
+            }
+            .osh-simulator {
+                height: auto;
+                max-height: 600px;
+            }
+        }
+
+        .osh-context-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .osh-context-card h4 {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .osh-bubble {
+            font-style: italic;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-color);
+            background: #f1f5f9;
+            padding: 14px;
+            border-radius: 8px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .osh-form-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .osh-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .osh-form-group label {
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .osh-select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: #fff;
+            font-size: 14px;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 14px;
+        }
+
+        .osh-form-group.success .osh-select {
+            border-color: var(--success-color);
+            background-color: #f0fdf4;
+        }
+
+        .osh-form-group.error .osh-select {
+            border-color: var(--error-color);
+            background-color: #fef2f2;
+        }
+
+        .osh-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+            margin-top: 4px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .osh-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .osh-feedback {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            font-size: 13px;
+            line-height: 1.4;
+            flex-shrink: 0;
+        }
+
+        .osh-feedback.success {
+            display: block;
+            background-color: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .osh-feedback.error {
+            display: block;
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+    </style>
+</head>
+<body>
+
+<div class="osh-simulator">
+    <div class="osh-header">
+        <div>
+            <h3>Оцифровка данных: классификатор параметров</h3>
+            <p>Выделите из реплик рабочих метрики для аналитической базы данных.</p>
+        </div>
+        <span class="osh-badge" id="case-badge">Кейс 1 из 3</span>
+    </div>
+
+    <div class="osh-grid">
+        <div class="osh-context-card">
+            <h4 id="context-title">Ситуация 1: Стропальщик на погрузке</h4>
+            <div class="osh-bubble" id="context-text">Загрузка...</div>
+        </div>
+
+        <div class="osh-form-card">
+            <div class="osh-form-group" data-param="operation">
+                <label for="op-select">1. Вид выполняемой операции:</label>
+                <select id="op-select" class="osh-select">
+                    <option value="" disabled selected>Выберите вариант...</option>
+                    <option value="height">Работа на высоте</option>
+                    <option value="gpm">Работа с грузоподъемными механизмами</option>
+                    <option value="repair">Ремонтные/пусконаладочные работы</option>
+                </select>
+            </div>
+
+            <div class="osh-form-group" data-param="behavior">
+                <label for="beh-select">2. Тип небезопасного поведения:</label>
+                <select id="beh-select" class="osh-select">
+                    <option value="" disabled selected>Выберите вариант...</option>
+                    <option value="bypass">Обход требований (осознанно ради удобства)</option>
+                    <option value="danger">Опасное действие (ошибка из-за усталости/факторов)</option>
+                    <option value="deviation">Вынужденное отклонение (прямое давление руководства)</option>
+                </select>
+            </div>
+
+            <div class="osh-form-group" data-param="motive">
+                <label for="mot-select">3. Мотив сотрудника (причина):</label>
+                <select id="mot-select" class="osh-select">
+                    <option value="" disabled selected>Выберите вариант...</option>
+                    <option value="fatigue">Усталость и потеря концентрации</option>
+                    <option value="comfort">Экономия усилий и привычка («так проще»)</option>
+                    <option value="haste">Спешка из-за страха остановить план / криков мастера</option>
+                </select>
+            </div>
+
+            <div class="osh-form-group" data-param="shift">
+                <label for="shift-select">4. Параметры смены:</label>
+                <select id="shift-select" class="osh-select">
+                    <option value="" disabled selected>Выберите вариант...</option>
+                    <option value="day">Дневная смена</option>
+                    <option value="night">Ночная смена</option>
+                </select>
+            </div>
+
+            <button class="osh-btn" id="submit-osh">Сохранить параметры</button>
+        </div>
+    </div>
+
+    <div id="osh-feedback-block" class="osh-feedback"></div>
+</div>
+
+<script>
+    const cases = [
+        {
+            title: "Ситуация 1: Стропальщик на погрузке швеллера",
+            text: "«Слушай, командир, ну какой багор? Тут зацепить-то всего два швеллера днем, я их руками поправил быстренько и ладно. С багром этим пока развернешься, пока подлезешь — только время терять. Я всю жизнь руками поправляю, и пальцы на месте!»",
+            answers: { operation: 'gpm', behavior: 'bypass', motive: 'comfort', shift: 'day' },
+            successMsg: "Верно! Стропальщик сознательно игнорирует багор ради личного удобства. Это чистый Обход требований и Экономия усилий.",
+            errorMsg: "Неверно. Подумайте: его кто-то заставлял спешить? Нет, он делает так сам, потому что «всю жизнь так поправляет»."
+        },
+        {
+            title: "Ситуация 2: Монтажник в галерее электролиза",
+            text: "«Да знаю я, что надо было наряд-допуск у мастера подписать перед входом на замену изоляторов! Но линия встала в ночь, мастер сам орал в рацию: 'Быстрее туда беги, линия стоит, миллионы теряем!'. Если бы я пошел бумаги оформлять, меня бы первого утром и депремировали!»",
+            answers: { operation: 'repair', behavior: 'deviation', motive: 'haste', shift: 'night' },
+            successMsg: "Отлично! Это Вынужденное отклонение. Рабочий нарушил правила не из-за лени, а из-за прямого давления мастера и страха депремирования.",
+            errorMsg: "Мимо. Обратите внимание: рабочий пошел на нарушение под прямым давлением («мастер орал в рацию»). Категория выбрана неверно."
+        },
+        {
+            title: "Ситуация 3: Слесарь на высоте",
+            text: "«Да пристегнул я фал к балке, пристегнул... уже когда вы крикнули. Я просто... блин, четвертую ночь подряд на ногах, полсмены эту задвижку на эстакаде кручу, руки отнимаются. Забыл я про карабин, голова вообще не варит, чисто механически полез наверх...»",
+            answers: { operation: 'height', behavior: 'danger', motive: 'fatigue', shift: 'night' },
+            successMsg: "Абсолютно точно! Это Опасное действие — непреднамеренная ошибка, вызванная жестким переутомлением и потерей концентрации.",
+            errorMsg: "Неверно. Слесарь не пытался сэкономить усилия сознательно, он прямо говорит: «чисто механически полез, голова не варит»."
+        }
+    ];
+
+    let currentCaseIndex = 0;
+    const feedbackBlock = document.getElementById('osh-feedback-block');
+
+    function loadCase(index) {
+        if (index >= cases.length) {
+            showFinalScore();
+            return;
+        }
+        
+        document.getElementById('case-badge').innerText = `Кейс ${index + 1} из ${cases.length}`;
+        document.getElementById('context-title').innerText = cases[index].title;
+        document.getElementById('context-text').innerText = cases[index].text;
+        feedbackBlock.style.display = 'none';
+        
+        document.querySelectorAll('.osh-form-group').forEach(group => {
+            group.classList.remove('success', 'error');
+            group.querySelector('select').value = "";
+            group.querySelector('select').disabled = false;
+        });
+        
+        const submitBtn = document.getElementById('submit-osh');
+        submitBtn.style.display = 'block';
+        submitBtn.innerText = "Сохранить параметры";
+    }
+
+    document.getElementById('submit-osh').addEventListener('click', function() {
+        const currentCase = cases[currentCaseIndex];
+        let allCorrect = true;
+        
+        document.querySelectorAll('.osh-form-group').forEach(group => group.classList.remove('success', 'error'));
+
+        for (const [param, correctValue] of Object.entries(currentCase.answers)) {
+            const group = document.querySelector(`[data-param="${param}"]`);
+            const select = group.querySelector('select');
+            
+            if (select.value === correctValue) {
+                group.classList.add('success');
+            } else {
+                group.classList.add('error');
+                allCorrect = false;
+            }
+        }
+
+        if (allCorrect) {
+            feedbackBlock.className = 'osh-feedback success';
+            feedbackBlock.innerHTML = `<strong>Правильно!</strong><br>${currentCase.successMsg}`;
+            
+            document.querySelectorAll('.osh-select').forEach(s => s.disabled = true);
+            
+            const submitBtn = document.getElementById('submit-osh');
+            currentCaseIndex++;
+            
+            if (currentCaseIndex < cases.length) {
+                submitBtn.innerText = "Следующий кейс ➡️";
+                submitBtn.onclick = function() {
+                    loadCase(currentCaseIndex);
+                    submitBtn.onclick = null;
+                };
+            } else {
+                submitBtn.innerText = "Посмотреть общие результаты 🏁";
+                submitBtn.onclick = function() {
+                    showFinalScore();
+                    submitBtn.onclick = null;
+                };
+            }
+        } else {
+            feedbackBlock.className = 'osh-feedback error';
+            feedbackBlock.innerHTML = `<strong>Ошибка фиксации.</strong><br>${currentCase.errorMsg}`;
+        }
+    });
+
+    function showFinalScore() {
+        document.getElementById('case-badge').style.display = 'none';
+        
+        // Переверстываем левую карточку на всю ширину и центрируем
+        const contextCard = document.querySelector('.osh-context-card');
+        contextCard.style.gridColumn = '1 / -1'; 
+        contextCard.style.textAlign = 'center'; 
+        contextCard.style.alignItems = 'center';
+        contextCard.style.justifyContent = 'center';
+        
+        document.getElementById('context-title').innerText = "ПРАКТИКУМ ЗАВЕРШЕН!";
+        document.getElementById('context-text').innerHTML = "<strong>Вы успешно оцифровали массив данных!</strong><br><br>Теперь вы умеете безошибочно отличать умышленный обход правил от ошибок из-за усталости и вынужденных нарушений под давлением плана. Именно такие чистые чек-листы позволяют выявлять скрытые угрозы до того, как они приведут к травме.";
+        
+        // Скрываем форму ввода
+        document.querySelector('.osh-form-card').style.display = 'none';
+        feedbackBlock.style.display = 'none';
+    }
+
+    loadCase(0);
+</script>
+
+</body>
+</html>
